@@ -1,0 +1,61 @@
+public import Binary
+
+extension IETF.RFC.`9846`.Extension {
+
+    @frozen public struct PskKeyExchangeModes: Hashable {
+
+        public let keModes: [PskKeyExchangeMode]
+
+        public init(keModes: [PskKeyExchangeMode]) throws(Error) {
+            guard (1...255).contains(keModes.count) else {
+                throw Error.invalidModeCount(keModes.count)
+            }
+            self.keModes = keModes
+        }
+
+        init(__unchecked: Void, keModes: [PskKeyExchangeMode]) {
+            self.keModes = keModes
+        }
+    }
+}
+
+extension IETF.RFC.`9846`.Extension.PskKeyExchangeModes {
+    public static let extensionType: IETF.RFC.`9846`.ExtensionType = .pskKeyExchangeModes
+}
+
+extension IETF.RFC.`9846`.Extension.PskKeyExchangeModes: Binary.Serializable {
+    public static func serialize<Buffer: RangeReplaceableCollection>(
+        _ value: Self,
+        into buffer: inout Buffer
+    ) where Buffer.Element == Byte {
+        buffer.append(Byte(UInt8(value.keModes.count)))
+        for mode in value.keModes {
+            buffer.append(mode.byte)
+        }
+    }
+
+    public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        var reader = IETF.RFC.`9846`.Wire.Reader(Array(bytes))
+        do throws(IETF.RFC.`9846`.Wire.Error) {
+            var modes = try reader.block8()
+            let keModes = try modes.elements(minimumSize: 1) { cursor throws(IETF.RFC.`9846`.Wire.Error) in
+                IETF.RFC.`9846`.Extension.PskKeyExchangeMode(rawValue: try cursor.byte())
+            }
+            try reader.expectEnd()
+            self.init(__unchecked: (), keModes: keModes)
+        } catch {
+            switch error {
+            case .trailingData(let n): throw .trailingData(n)
+            case .truncated, .lengthOverflow: throw .truncated
+            }
+        }
+        self = try Self(keModes: keModes)
+    }
+}
+
+extension IETF.RFC.`9846`.Extension.PskKeyExchangeModes: IETF.RFC.`9846`.Extension.Payload {
+    public var extensionData: IETF.RFC.`9846`.Extension.Data {
+        IETF.RFC.`9846`.Extension.Data(self)
+    }
+}

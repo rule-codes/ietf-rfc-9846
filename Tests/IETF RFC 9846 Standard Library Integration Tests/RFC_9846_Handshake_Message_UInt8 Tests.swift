@@ -1,0 +1,38 @@
+#if Byte
+    import IETF_RFC_9846
+    import IETF_RFC_9846_Standard_Library_Integration
+    import Testing
+
+    enum `IETF.RFC.9846.Handshake.Message Tests` {}
+
+    extension `IETF.RFC.9846.Handshake.Message Tests` {
+        @Suite struct Integration {
+            @Test
+            func `forwarder agrees with primary byte-domain construction`() throws {
+                let uint8Body: [UInt8] = [1, 2, 3, 4, 5]
+                let message = try IETF.RFC.`9846`.Handshake.Message(type: .clientHello, body: uint8Body)
+                #expect(message.type == .clientHello)
+                #expect(message.body.count == 5)
+
+                let byteBody: [Byte] = uint8Body.map(Byte.init(bitPattern:))
+                let primaryMessage = try IETF.RFC.`9846`.Handshake.Message(type: .clientHello, body: byteBody)
+                #expect(message == primaryMessage)
+            }
+
+            @Test
+            func `forwarder serializes identically to byte-domain primary`() throws {
+                let uint8Body: [UInt8] = [1, 2, 3, 4, 5]
+                let message = try IETF.RFC.`9846`.Handshake.Message(type: .clientHello, body: uint8Body)
+
+                var buffer: [Byte] = []
+                IETF.RFC.`9846`.Handshake.Message.serialize(message, into: &buffer)
+
+                #expect(buffer.count == 9)
+                #expect(buffer[0] == Byte(bitPattern: 1))
+                #expect(buffer[1] == Byte(bitPattern: 0))
+                #expect(buffer[2] == Byte(bitPattern: 0))
+                #expect(buffer[3] == Byte(bitPattern: 5))
+            }
+        }
+    }
+#endif

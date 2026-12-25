@@ -1,0 +1,18 @@
+extension IETF.RFC.`9846`.Extension.PostHandshakeAuth {
+
+    @frozen public enum Error: Swift::Error, Equatable {
+
+        case trailingData(_ remaining: Int)
+    }
+}
+
+extension IETF.RFC.`9846`.Extension.PostHandshakeAuth.Error: CustomStringConvertible {
+    public var description: String {
+        switch self {
+        case .trailingData(let remaining):
+            return "TLS post_handshake_auth has \(remaining) trailing bytes (body must be empty)"
+        }
+    }
+}
+
+extension IETF.RFC.`9846`.Extension.PostHandshakeAuth.Error: Swift.Hashable {}

@@ -1,0 +1,40 @@
+public import Binary
+public import struct Cardinal.Cardinal
+
+extension IETF.RFC.`9846`.Record {
+
+    @frozen public enum Protection {}
+}
+
+extension IETF.RFC.`9846`.Record.Protection {
+
+    public static func nonce(
+        writeIV: [Byte],
+        sequenceNumber: UInt64
+    ) throws(Error) -> [Byte] {
+        guard writeIV.count >= 8 else {
+            throw Error.writeIVTooShort(writeIV.count)
+        }
+        var nonce = writeIV
+        let offset = writeIV.count - 8
+        for index in 0..<8 {
+            let shift = UInt64(56 - 8 * index)
+            let byte = UInt8(truncatingIfNeeded: sequenceNumber >> shift)
+            nonce[offset + index] = Byte(nonce[offset + index].underlying ^ byte)
+        }
+        return nonce
+    }
+
+    public static func additionalData(length: Cardinal) throws(Error) -> [Byte] {
+        let length = Int(clamping: length)
+        guard length <= IETF.RFC.`9846`.Record.Limits.maxCiphertextLength else {
+            throw Error.ciphertextTooLarge(length)
+        }
+        var bytes: [Byte] = []
+        bytes.reserveCapacity(IETF.RFC.`9846`.Record.Limits.headerSize)
+        bytes.append(IETF.RFC.`9846`.ContentType.applicationData.byte)
+        IETF.RFC.`9846`.ProtocolVersion.legacy.serialize(into: &bytes)
+        UInt16(length).bytes(into: &bytes, endianness: .big)
+        return bytes
+    }
+}
