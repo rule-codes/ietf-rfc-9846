@@ -11,4 +11,6 @@ extension IETF.RFC.`9846`.Record.Limits {
     public static let maxInnerPlaintextLength = 16384 + 1
 
     public static let headerSize = 5
+
+    public static let maxRecordsPerKeyAESGCM: UInt64 = 23_726_566
 }

@@ -112,6 +112,8 @@ extension `IETF.RFC.9846.Record Tests` {
             #expect(IETF.RFC.`9846`.Record.Limits.maxPlaintextLength == 16384)
             #expect(IETF.RFC.`9846`.Record.Limits.maxCiphertextLength == 16640)
             #expect(IETF.RFC.`9846`.Record.Limits.headerSize == 5)
+            #expect(IETF.RFC.`9846`.Record.Limits.maxRecordsPerKeyAESGCM == UInt64((2.0).squareRoot() * Double(1 << 24)))
+            #expect(IETF.RFC.`9846`.Handshake.KeyUpdate.maxCount == 281_474_976_710_655)
         }
     }
 }
