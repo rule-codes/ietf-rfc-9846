@@ -1,6 +1,6 @@
 extension IETF.RFC.`9846`.Extension {
 
-    @frozen public enum KeyShare {}
+    public enum KeyShare {}
 }
 
 extension IETF.RFC.`9846`.Extension.KeyShare {

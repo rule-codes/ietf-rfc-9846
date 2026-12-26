@@ -3,7 +3,7 @@ public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`9846`.Record {
 
-    @frozen public enum Protection {}
+    public enum Protection {}
 }
 
 extension IETF.RFC.`9846`.Record.Protection {
