@@ -7,6 +7,7 @@ extension IETF.RFC.`9846`.Extension {
         public let authorities: [[Byte]]
 
         public init(authorities: [[Byte]]) throws(Error) {
+            guard !authorities.isEmpty else { throw Error.truncated }
             for authority in authorities {
                 guard (1...0xFFFF).contains(authority.count) else {
                     throw Error.invalidAuthorityLength(authority.count)

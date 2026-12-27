@@ -75,6 +75,12 @@ enum `IETF.RFC.9846.Extension.CertificateAuthorities Tests` {}
 
 extension `IETF.RFC.9846.Extension.CertificateAuthorities Tests` {
     @Suite struct `Edge Case` {
+        @Test func `an empty list of authorities is refused`() {
+            #expect(throws: IETF.RFC.`9846`.Extension.CertificateAuthorities.Error.truncated) {
+                _ = try IETF.RFC.`9846`.Extension.CertificateAuthorities(binary: [Byte(0), Byte(0)])
+            }
+        }
+
         @Test func `init rejects empty authorities and oversize blocks`() {
             #expect(
                 throws: IETF.RFC.`9846`.Extension.CertificateAuthorities.Error.invalidAuthorityLength(0)
