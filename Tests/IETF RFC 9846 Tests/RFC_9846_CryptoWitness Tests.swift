@@ -40,5 +40,19 @@ extension IETF.RFC.`9846`.KeySchedule.Witness {
         @Test func `a static let stores a witness`() {
             #expect(StoredWitness.witness.hashLength == 32)
         }
+
+        @Test func `a length that the hash cannot expand to is refused`() {
+            typealias Error = IETF.RFC.`9846`.KeySchedule.HkdfLabel.Error
+            let witness = IETF.RFC.`9846`.KeySchedule.Witness(
+                hashLength: 32,
+                hash: { $0 },
+                extract: { salt, _ in salt },
+                expand: { _, _, length throws(Error) in throw .invalidLength(length) }
+            )
+            #expect(throws: Error.invalidLength(8161)) {
+                try IETF.RFC.`9846`.KeySchedule.writeKey(witness, secret: [], keyLength: 8161)
+            }
+            #expect(Error.invalidLength(8161).description == "TLS HkdfLabel length invalid: the hash cannot expand to 8161 bytes")
+        }
     }
 }

@@ -10,13 +10,13 @@ extension IETF.RFC.`9846`.KeySchedule {
 
         public let extract: @Sendable (_ salt: [Byte], _ ikm: [Byte]) -> [Byte]
 
-        public let expand: @Sendable (_ prk: [Byte], _ info: [Byte], _ length: Int) -> [Byte]
+        public let expand: @Sendable (_ prk: [Byte], _ info: [Byte], _ length: Int) throws(HkdfLabel.Error) -> [Byte]
 
         public init(
             hashLength: UInt16,
             hash: @escaping @Sendable ([Byte]) -> [Byte],
             extract: @escaping @Sendable (_ salt: [Byte], _ ikm: [Byte]) -> [Byte],
-            expand: @escaping @Sendable (_ prk: [Byte], _ info: [Byte], _ length: Int) -> [Byte]
+            expand: @escaping @Sendable (_ prk: [Byte], _ info: [Byte], _ length: Int) throws(HkdfLabel.Error) -> [Byte]
         ) {
             self.hashLength = hashLength
             self.hash = hash

@@ -9,6 +9,8 @@ extension IETF.RFC.`9846`.KeySchedule.HkdfLabel {
         case invalidLabelLength(_ count: Int)
 
         case invalidContextLength(_ count: Int)
+
+        case invalidLength(_ length: Int)
     }
 }
 
@@ -26,6 +28,9 @@ extension IETF.RFC.`9846`.KeySchedule.HkdfLabel.Error: CustomStringConvertible {
 
         case .invalidContextLength(let count):
             return "TLS HkdfLabel context length invalid: \(count) bytes (expected 0...255)"
+
+        case .invalidLength(let length):
+            return "TLS HkdfLabel length invalid: the hash cannot expand to \(length) bytes"
         }
     }
 }
