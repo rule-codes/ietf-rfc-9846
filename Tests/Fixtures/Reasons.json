@@ -1,30 +1,30 @@
 [
   {
     "place": "Sources/IETF RFC 9846/IETF.RFC.9846.Record.InnerPlaintext.swift init index",
-    "digest": "dc073fa0fcc2f52a-db726d086f35f374",
+    "digest": "6060be8db4a6f359-63e1a0479d44c8ea",
     "claim": "safe",
     "reason": "The loop `for index in bytes.indices.reversed()` gives only the indices of bytes, and bytes is a let. A loop the tool can follow from the front reads the whole record; lastIndex(where:) was 18% slower on a record of 1400 bytes and 30% on one of 4000 bytes of padding.",
-    "writer": 9833
+    "writer": 10833
   },
   {
     "place": "Sources/IETF RFC 9846/IETF.RFC.9846.Wire.Reader.swift slice index",
-    "digest": "e5b82f974db75e9b-82efae6d173e2205",
+    "digest": "308c009f6a4ec209-32ca66076c535f9d",
     "claim": "safe",
     "reason": "`guard remaining >= count` in advance(_:) throws before position passes end, and end is never past bytes.count. Every read position is right: init(_:) starts at 0 and ends at bytes.count; init(_:after:) takes Handshake.Reader.start, which is 0 or the position a reader of the same buffer ended at, and that buffer only grows until start is 0 again; block(_:) hands on two positions of its own reader. A reader over an ArraySlice, which the tool can follow, read a list five times slower.",
-    "writer": 9833
+    "writer": 10833
   },
   {
     "place": "Sources/IETF RFC 9846/IETF.RFC.9846.Wire.Reader.swift slice range",
-    "digest": "1b1080302ab53ff3-82efae6d173e2205",
+    "digest": "3ec79cc76949d938-32ca66076c535f9d",
     "claim": "safe",
     "reason": "advance(_:) returns the position before it adds count, and count is a UInt32, so position is never below start; `guard remaining >= count` keeps the sum at or below end, so it does not wrap.",
-    "writer": 9833
+    "writer": 10833
   },
   {
     "place": "Sources/IETF RFC 9846/IETF.RFC.9846.Wire.Reader.swift byte index",
-    "digest": "858d10811cbc7641-41a9dd8d41f29fa8",
+    "digest": "4c6d9684980c3548-3f7b24b74608cd80",
     "claim": "safe",
     "reason": "`guard position < end` throws first; end is never past bytes.count, and position is never below 0, for it starts at 0 or higher and only grows. Every read position is right: init(_:) starts at 0 and ends at bytes.count; init(_:after:) takes Handshake.Reader.start, which is 0 or the position a reader of the same buffer ended at, and that buffer only grows until start is 0 again; block(_:) hands on two positions of its own reader.",
-    "writer": 9833
+    "writer": 10833
   }
 ]
