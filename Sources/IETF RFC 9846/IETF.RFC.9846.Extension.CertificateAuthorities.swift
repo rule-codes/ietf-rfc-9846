@@ -27,7 +27,7 @@ extension IETF.RFC.`9846`.Extension {
 
 extension IETF.RFC.`9846`.Extension.CertificateAuthorities {
     static func blockLength(_ authorities: [[Byte]]) -> Int {
-        authorities.reduce(0) { $0 + 2 + $1.count }
+        IETF.RFC.`9846`.Wire.length(of: authorities) { 2 + $0.count }
     }
 }
 
@@ -40,7 +40,7 @@ extension IETF.RFC.`9846`.Extension.CertificateAuthorities: Binary.Serializable 
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        UInt16(blockLength(value.authorities)).bytes(into: &buffer, endianness: .big)
+        IETF.RFC.`9846`.Wire.appendLength16(blockLength(value.authorities), into: &buffer)
         for authority in value.authorities {
             IETF.RFC.`9846`.Wire.appendVector16(authority, into: &buffer)
         }

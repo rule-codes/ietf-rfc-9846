@@ -15,14 +15,11 @@ extension IETF.RFC.`9846`.Record.Protection {
         guard writeIV.count >= 8 else {
             throw Error.writeIVTooShort(writeIV.count)
         }
-        var nonce = writeIV
-        let offset = writeIV.count - 8
-        for index in 0..<8 {
-            let shift = UInt64(56 - 8 * index)
-            let byte = UInt8(truncatingIfNeeded: sequenceNumber >> shift)
-            nonce[offset + index] = Byte(nonce[offset + index].underlying ^ byte)
+        var shift = writeIV.count &* 8
+        return writeIV.map { byte in
+            shift &-= 8
+            return Byte(byte.underlying ^ UInt8(truncatingIfNeeded: sequenceNumber >> shift))
         }
-        return nonce
     }
 
     public static func additionalData(length: Cardinal) throws(Error) -> [Byte] {
@@ -34,7 +31,7 @@ extension IETF.RFC.`9846`.Record.Protection {
         bytes.reserveCapacity(IETF.RFC.`9846`.Record.Limits.headerSize)
         bytes.append(IETF.RFC.`9846`.ContentType.applicationData.byte)
         IETF.RFC.`9846`.ProtocolVersion.legacy.serialize(into: &bytes)
-        UInt16(length).bytes(into: &bytes, endianness: .big)
+        IETF.RFC.`9846`.Wire.appendLength16(length, into: &bytes)
         return bytes
     }
 }

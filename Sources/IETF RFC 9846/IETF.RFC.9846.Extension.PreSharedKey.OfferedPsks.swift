@@ -23,9 +23,9 @@ extension IETF.RFC.`9846`.Extension.PreSharedKey {
                     throw .invalidBinderLength(binder.count)
                 }
             }
-            let identitiesBlock = identities.reduce(0) { $0 + $1.encodedLength }
+            let identitiesBlock = IETF.RFC.`9846`.Wire.length(of: identities) { $0.encodedLength }
             let bindersBlock = Self.bindersLength(binders)
-            let total = 2 + identitiesBlock + 2 + bindersBlock
+            let total = IETF.RFC.`9846`.Wire.sum(IETF.RFC.`9846`.Wire.sum(4, identitiesBlock), bindersBlock)
             guard total <= 0xFFFF else {
                 throw .offeredPsksTooLong(total)
             }
@@ -37,7 +37,7 @@ extension IETF.RFC.`9846`.Extension.PreSharedKey {
 
 extension IETF.RFC.`9846`.Extension.PreSharedKey.OfferedPsks {
     static func bindersLength(_ binders: [[Byte]]) -> Int {
-        binders.reduce(0) { $0 + 1 + $1.count }
+        IETF.RFC.`9846`.Wire.length(of: binders) { 1 + $0.count }
     }
 }
 
@@ -46,13 +46,15 @@ extension IETF.RFC.`9846`.Extension.PreSharedKey.OfferedPsks: Binary.Serializabl
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        let identitiesLength = value.identities.reduce(0) { $0 + $1.encodedLength }
-        UInt16(identitiesLength).bytes(into: &buffer, endianness: .big)
+        IETF.RFC.`9846`.Wire.appendLength16(
+            IETF.RFC.`9846`.Wire.length(of: value.identities) { $0.encodedLength },
+            into: &buffer
+        )
         for identity in value.identities {
             IETF.RFC.`9846`.Extension.PreSharedKey.Identity.serialize(identity, into: &buffer)
         }
 
-        UInt16(bindersLength(value.binders)).bytes(into: &buffer, endianness: .big)
+        IETF.RFC.`9846`.Wire.appendLength16(bindersLength(value.binders), into: &buffer)
         for binder in value.binders {
             IETF.RFC.`9846`.Wire.appendVector8(binder, into: &buffer)
         }

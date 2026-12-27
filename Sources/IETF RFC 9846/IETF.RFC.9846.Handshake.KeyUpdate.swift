@@ -15,7 +15,7 @@ extension IETF.RFC.`9846`.Handshake {
 extension IETF.RFC.`9846`.Handshake.KeyUpdate {
     public static let handshakeType: IETF.RFC.`9846`.Handshake.MessageType = .keyUpdate
 
-    public static let maxCount: UInt64 = (1 << 48) - 1
+    public static let maxCount: UInt64 = 0xFFFF_FFFF_FFFF
 }
 
 extension IETF.RFC.`9846`.Handshake.KeyUpdate: Binary.Serializable {

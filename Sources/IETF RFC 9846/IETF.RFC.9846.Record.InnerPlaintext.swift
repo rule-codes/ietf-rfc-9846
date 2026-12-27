@@ -19,7 +19,7 @@ extension IETF.RFC.`9846`.Record {
             guard content.count <= IETF.RFC.`9846`.Record.Limits.maxPlaintextLength else {
                 throw Error.contentTooLarge(content.count)
             }
-            let length = content.count + 1 + Int(clamping: padding)
+            let length = IETF.RFC.`9846`.Wire.sum(content.count + 1, Int(clamping: padding))
             guard length <= IETF.RFC.`9846`.Record.Limits.maxInnerPlaintextLength else {
                 throw Error.tooLarge(length)
             }
@@ -52,7 +52,7 @@ extension IETF.RFC.`9846`.Record.InnerPlaintext: Binary.Serializable {
     ) where Buffer.Element == Byte {
         buffer.append(contentsOf: inner.content)
         buffer.append(inner.type.byte)
-        buffer.append(contentsOf: repeatElement(Byte(0), count: Int(clamping: inner.padding)))
+        IETF.RFC.`9846`.Wire.append(Byte(0), count: Int(clamping: inner.padding), into: &buffer)
     }
 
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
@@ -61,18 +61,19 @@ extension IETF.RFC.`9846`.Record.InnerPlaintext: Binary.Serializable {
         guard bytes.count <= IETF.RFC.`9846`.Record.Limits.maxInnerPlaintextLength else {
             throw Error.tooLarge(bytes.count)
         }
-        var end = bytes.count
-        while end > 0, bytes[end - 1].underlying == 0 {
-            end -= 1
+        for index in bytes.indices.reversed() where bytes[index].underlying != 0 {
+            let type = IETF.RFC.`9846`.ContentType(rawValue: bytes[index].underlying)
+            if index == 0, type == .handshake || type == .alert {
+                throw Error.emptyContent(type)
+            }
+            self.init(
+                __unchecked: (),
+                content: Array(bytes[..<index]),
+                type: type,
+                padding: Cardinal(UInt(clamping: bytes.endIndex - index - 1))
+            )
+            return
         }
-        guard end > 0 else {
-            throw Error.missingContentType
-        }
-        let type = IETF.RFC.`9846`.ContentType(rawValue: bytes[end - 1].underlying)
-        let content = Array(bytes[0..<end - 1])
-        if content.isEmpty, type == .handshake || type == .alert {
-            throw Error.emptyContent(type)
-        }
-        self.init(__unchecked: (), content: content, type: type, padding: Cardinal(UInt(bytes.count - end)))
+        throw Error.missingContentType
     }
 }

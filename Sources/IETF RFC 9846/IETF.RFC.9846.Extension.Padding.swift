@@ -13,7 +13,7 @@ extension IETF.RFC.`9846`.Extension {
 
         public init(length: Cardinal) throws(Error) {
             let count = Int(clamping: length)
-            guard count <= 0xFFFF else {
+            guard (0...0xFFFF).contains(count) else {
                 throw Error.invalidPaddingLength(count)
             }
             self.padding = Array(repeating: Byte(0), count: count)

@@ -28,7 +28,7 @@ extension IETF.RFC.`9846`.Extension.PskKeyExchangeModes: Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(Byte(UInt8(value.keModes.count)))
+        IETF.RFC.`9846`.Wire.appendLength8(value.keModes.count, into: &buffer)
         for mode in value.keModes {
             buffer.append(mode.byte)
         }

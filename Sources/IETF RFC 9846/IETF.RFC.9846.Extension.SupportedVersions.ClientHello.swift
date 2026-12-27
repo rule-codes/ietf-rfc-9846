@@ -22,7 +22,7 @@ extension IETF.RFC.`9846`.Extension.SupportedVersions.ClientHello: Binary.Serial
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(Byte(UInt8(value.versions.count * 2)))
+        IETF.RFC.`9846`.Wire.appendLength8(value.versions.count * 2, into: &buffer)
         for version in value.versions {
             version.serialize(into: &buffer)
         }

@@ -28,7 +28,7 @@ extension IETF.RFC.`9846`.Handshake.CertificateVerify {
         let string = context.string.utf8
         var bytes: [Byte] = []
         bytes.reserveCapacity(64 + string.count + 1 + transcriptHash.count)
-        bytes.append(contentsOf: repeatElement(Byte(0x20), count: 64))
+        IETF.RFC.`9846`.Wire.append(Byte(0x20), count: 64, into: &bytes)
         for unit in string {
             bytes.append(Byte(unit))
         }

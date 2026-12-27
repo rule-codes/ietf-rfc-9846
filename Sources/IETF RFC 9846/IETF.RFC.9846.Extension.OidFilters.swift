@@ -7,7 +7,7 @@ extension IETF.RFC.`9846`.Extension {
         public let filters: [Filter]
 
         public init(filters: [Filter]) throws(Error) {
-            let blockLength = filters.reduce(0) { $0 + $1.encodedLength }
+            let blockLength = IETF.RFC.`9846`.Wire.length(of: filters) { $0.encodedLength }
             guard blockLength <= 0xFFFD else {
                 throw Error.filtersTooLong(blockLength)
             }
@@ -25,8 +25,10 @@ extension IETF.RFC.`9846`.Extension.OidFilters: Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        let length = value.filters.reduce(0) { $0 + $1.encodedLength }
-        UInt16(length).bytes(into: &buffer, endianness: .big)
+        IETF.RFC.`9846`.Wire.appendLength16(
+            IETF.RFC.`9846`.Wire.length(of: value.filters) { $0.encodedLength },
+            into: &buffer
+        )
         for filter in value.filters {
             Filter.serialize(filter, into: &buffer)
         }

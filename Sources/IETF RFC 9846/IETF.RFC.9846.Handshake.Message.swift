@@ -47,7 +47,8 @@ extension IETF.RFC.`9846`.Handshake.Message: Binary.Serializable {
 
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        var reader = IETF.RFC.`9846`.Wire.Reader(Array(bytes))
+        let bytes = Array(bytes)
+        var reader = IETF.RFC.`9846`.Wire.Reader(bytes)
         let rawType: UInt8
         let length: Int
         do throws(IETF.RFC.`9846`.Wire.Error) {
@@ -56,14 +57,9 @@ extension IETF.RFC.`9846`.Handshake.Message: Binary.Serializable {
         } catch {
             throw .truncated
         }
-        guard reader.remaining == length else {
-            throw .lengthMismatch(length, reader.remaining)
-        }
-        let body: [Byte]
-        do throws(IETF.RFC.`9846`.Wire.Error) {
-            body = try reader.take(length)
-        } catch {
-            throw .truncated
+        let body = Array(bytes.dropFirst(4))
+        guard body.count == length else {
+            throw .lengthMismatch(length, body.count)
         }
 
         self.init(

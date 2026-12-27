@@ -24,7 +24,7 @@ extension IETF.RFC.`9846`.KeySchedule {
 
         public init(length: UInt16, label: some StringProtocol, context: [Byte]) throws(Error) {
             var full: [Byte] = []
-            full.reserveCapacity(Self.prefix.count + label.utf8.count)
+            full.reserveCapacity(IETF.RFC.`9846`.Wire.sum(Self.prefix.count, label.utf8.count))
             full.append(contentsOf: Self.prefix)
             full.append(contentsOf: label.utf8.lazy.map(Byte.init(bitPattern:)))
             try self.init(length: length, label: full, context: context)
@@ -34,7 +34,7 @@ extension IETF.RFC.`9846`.KeySchedule {
 
 extension IETF.RFC.`9846`.KeySchedule.HkdfLabel {
     static func bytes(length: UInt16, label: some StringProtocol, context: [Byte]) throws(Error) -> [Byte] {
-        let count = prefix.count + label.utf8.count
+        let count = IETF.RFC.`9846`.Wire.sum(prefix.count, label.utf8.count)
         guard (7...255).contains(count) else { throw .invalidLabelLength(count) }
         guard context.count <= 255 else { throw .invalidContextLength(context.count) }
         var bytes: [Byte] = []

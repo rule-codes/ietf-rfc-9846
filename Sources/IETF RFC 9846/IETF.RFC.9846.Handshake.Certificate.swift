@@ -12,7 +12,7 @@ extension IETF.RFC.`9846`.Handshake {
             guard certificateRequestContext.count <= 0xFF else {
                 throw Error.invalidContextLength(certificateRequestContext.count)
             }
-            let blockLength = certificateList.reduce(0) { $0 + $1.encodedLength }
+            let blockLength = IETF.RFC.`9846`.Wire.length(of: certificateList) { $0.encodedLength }
             guard blockLength <= 0xFF_FFFF - 4 - certificateRequestContext.count else {
                 throw Error.certificateListTooLong(blockLength)
             }
@@ -33,8 +33,10 @@ extension IETF.RFC.`9846`.Handshake.Certificate: Binary.Serializable {
     ) where Buffer.Element == Byte {
         IETF.RFC.`9846`.Wire.appendVector8(certificate.certificateRequestContext, into: &buffer)
 
-        let length = certificate.certificateList.reduce(0) { $0 + $1.encodedLength }
-        IETF.RFC.`9846`.Wire.appendUInt24(UInt32(length), into: &buffer)
+        IETF.RFC.`9846`.Wire.appendLength24(
+            IETF.RFC.`9846`.Wire.length(of: certificate.certificateList) { $0.encodedLength },
+            into: &buffer
+        )
         for entry in certificate.certificateList {
             Entry.serialize(entry, into: &buffer)
         }
