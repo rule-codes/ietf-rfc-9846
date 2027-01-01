@@ -1,4 +1,5 @@
 public import Binary
+internal import CPU
 public import struct Cardinal.Cardinal
 
 extension IETF.RFC.`9846`.Record {
@@ -61,8 +62,10 @@ extension IETF.RFC.`9846`.Record.InnerPlaintext: Binary.Serializable {
         guard bytes.count <= IETF.RFC.`9846`.Record.Limits.maxInnerPlaintextLength else {
             throw Error.tooLarge(bytes.count)
         }
-        for index in bytes.indices.reversed() where bytes[index].underlying != 0 {
-            let type = IETF.RFC.`9846`.ContentType(rawValue: bytes[index].underlying)
+        for index in bytes.indices.reversed() {
+            let octet = CPU.Secret.release(bytes[index].underlying)
+            guard octet != 0 else { continue }
+            let type = IETF.RFC.`9846`.ContentType(rawValue: octet)
             if index == 0, type == .handshake || type == .alert {
                 throw Error.emptyContent(type)
             }
