@@ -56,9 +56,14 @@ extension IETF.RFC.`9846`.Record.InnerPlaintext: Binary.Serializable {
         IETF.RFC.`9846`.Wire.append(Byte(0), count: Int(clamping: inner.padding), into: &buffer)
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        let bytes = Array(bytes)
+        try self.init(reading: Array(bytes))
+    }
+
+    @usableFromInline
+    init(reading bytes: [Byte]) throws(Error) {
         guard bytes.count <= IETF.RFC.`9846`.Record.Limits.maxInnerPlaintextLength else {
             throw Error.tooLarge(bytes.count)
         }

@@ -32,8 +32,8 @@ extension IETF.RFC.`9846`.KeySchedule {
         context: [Byte],
         length: UInt16
     ) throws(HkdfLabel.Error) -> [Byte] {
-        unsafe CPU.Secret.mark(secret.span.bytes)
         let info = try HkdfLabel.bytes(length: length, label: label, context: context).map({ $0.underlying })
+        unsafe CPU.Secret.mark(secret.span.bytes)
         var pseudorandomKey = secret.map({ $0.underlying })
         defer { CPU.Secret.wipe(&pseudorandomKey) }
         var expanded: [UInt8]

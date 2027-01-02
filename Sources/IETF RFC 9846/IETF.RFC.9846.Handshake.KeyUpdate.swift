@@ -26,9 +26,15 @@ extension IETF.RFC.`9846`.Handshake.KeyUpdate: Binary.Serializable {
         buffer.append(update.requestUpdate.byte)
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(binary bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        var reader = IETF.RFC.`9846`.Wire.Reader(Array(bytes))
+        try self.init(reading: Array(bytes))
+    }
+
+    @usableFromInline
+    init(reading bytes: [Byte]) throws(Error) {
+        var reader = IETF.RFC.`9846`.Wire.Reader(bytes)
         let raw: UInt8
         do throws(IETF.RFC.`9846`.Wire.Error) {
             raw = try reader.byte()
