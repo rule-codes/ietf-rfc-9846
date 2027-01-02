@@ -9,7 +9,7 @@
             contentType: IETF.RFC.`9846`.ContentType,
             fragment: [UInt8]
         ) throws(IETF.RFC.`9846`.Record.Error) {
-            try self.init(contentType: contentType, fragment: fragment.map(Byte.init(bitPattern:)))
+            try self.init(contentType: contentType, fragment: [Byte](bitPatterns: fragment))
         }
     }
 #endif

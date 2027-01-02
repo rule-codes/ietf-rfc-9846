@@ -266,7 +266,7 @@ extension `IETF.RFC.9846.Extension.SupportedGroups Tests` {
                 _ = try IETF.RFC.`9846`.Extension.SupportedGroups(namedGroupList: [.x25519, .secp256r1, .x25519])
             }
             #expect(throws: IETF.RFC.`9846`.Extension.SupportedGroups.Error.duplicateGroup(.x25519)) {
-                _ = try IETF.RFC.`9846`.Extension.SupportedGroups(binary: [0, 4, 0, 0x1D, 0, 0x1D].map { Byte($0) })
+                _ = try IETF.RFC.`9846`.Extension.SupportedGroups(binary: [Byte](bitPatterns: [0, 4, 0, 0x1D, 0, 0x1D]))
             }
         }
 

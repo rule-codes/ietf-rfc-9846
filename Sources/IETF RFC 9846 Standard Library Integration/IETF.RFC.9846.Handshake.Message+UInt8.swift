@@ -6,7 +6,7 @@
 
         @_disfavoredOverload
         public init(type: IETF.RFC.`9846`.Handshake.MessageType, body: [UInt8]) throws(Error) {
-            try self.init(type: type, body: body.map(Byte.init(bitPattern:)))
+            try self.init(type: type, body: [Byte](bitPatterns: body))
         }
     }
 #endif

@@ -11,7 +11,7 @@ extension `IETF.RFC.9846.Handshake.ClientHello Tests` {
             for _ in 0..<suites { bytes += [0x13, 0x01] }
             bytes += [UInt8(compression)] + [UInt8](repeating: 0, count: compression)
             bytes += [0x00, 0x07, 0x00, 0x2B, 0x00, 0x03, 0x02, 0x03, 0x04]
-            return bytes.map { Byte($0) }
+            return [Byte](bitPatterns: bytes)
         }
 
         @Test
@@ -43,8 +43,8 @@ extension `IETF.RFC.9846.Handshake.ClientHello Tests` {
 
         @Test
         func `an extensions block of 7 bytes is the shortest one accepted`() throws {
-            let shortest = try IETF.RFC.`9846`.Extension.Data(type: .supportedVersions, data: [2, 3, 4].map { Byte($0) })
-            let tooShort = try IETF.RFC.`9846`.Extension.Data(type: .supportedVersions, data: [2, 3].map { Byte($0) })
+            let shortest = try IETF.RFC.`9846`.Extension.Data(type: .supportedVersions, data: [Byte](bitPatterns: [2, 3, 4]))
+            let tooShort = try IETF.RFC.`9846`.Extension.Data(type: .supportedVersions, data: [Byte](bitPatterns: [2, 3]))
             let random = [Byte](repeating: Byte(0), count: 32)
             let hello = try IETF.RFC.`9846`.Handshake.ClientHello(random: random, cipherSuites: [.aes128GcmSha256], extensions: [shortest])
             #expect(try IETF.RFC.`9846`.Handshake.ClientHello(binary: hello.bytes) == hello)

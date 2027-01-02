@@ -6,7 +6,7 @@ enum `IETF.RFC.9846.Handshake Tests` {}
 
 extension `IETF.RFC.9846.Handshake Tests` {
     @Suite struct Bounds {
-        private static func bytes(_ values: [UInt8]) -> [Byte] { values.map { Byte($0) } }
+        private static func bytes(_ values: [UInt8]) -> [Byte] { [Byte](bitPatterns: values) }
 
         @Test
         func `an empty certificate authority name is refused`() {

@@ -10,7 +10,7 @@ extension `IETF.RFC.9846.Record.InnerPlaintext Tests` {
                 try IETF.RFC.`9846`.Record.InnerPlaintext(
                     content: [Byte(1)],
                     type: .applicationData,
-                    padding: Cardinal(UInt.max)
+                    padding: Cardinal.max
                 )
             }
         }
