@@ -15,75 +15,76 @@ struct `IETF.RFC.9846 ACVP Tests` {
 
     @Test(arguments: ACVP.schedules)
     func `the key schedule gives the secrets NIST states`(test: ACVP.Schedule) throws {
-        let witness: KeySchedule.Witness =
+        let hash: IETF.RFC.`2104`.Hash =
             switch test.hash {
             case .sha256: .sha256
             case .sha384: .sha384
             }
         let clientHello = hex(test.clientHello)
         let serverHello = hex(test.serverHello)
-        let helloHash = witness.hash(clientHello + serverHello)
-        let finishedHash = witness.hash(clientHello + serverHello + hex(test.serverFinished))
-        let resumptionHash = witness.hash(
-            clientHello + serverHello + hex(test.serverFinished) + hex(test.clientFinished)
+        let helloHash = KeySchedule.digest(hash, of: clientHello + serverHello)
+        let finishedHash = KeySchedule.digest(hash, of: clientHello + serverHello + hex(test.serverFinished))
+        let resumptionHash = KeySchedule.digest(
+            hash,
+            of: clientHello + serverHello + hex(test.serverFinished) + hex(test.clientFinished)
         )
 
-        let early = KeySchedule.earlySecret(witness, psk: test.psk.map { hex($0) })
+        let early = KeySchedule.earlySecret(hash, psk: test.psk.map { hex($0) })
         let clientEarlyTraffic = try KeySchedule.clientEarlyTrafficSecret(
-            witness,
+            hash,
             earlySecret: early,
             clientHello: clientHello
         )
         #expect(clientEarlyTraffic == hex(test.clientEarlyTraffic))
         let earlyExporter = try KeySchedule.earlyExporterSecret(
-            witness,
+            hash,
             earlySecret: early,
             clientHello: clientHello
         )
         #expect(earlyExporter == hex(test.earlyExporter))
 
         let handshake = KeySchedule.handshakeSecret(
-            witness,
-            previousDerived: try KeySchedule.derivedSecret(witness, secret: early),
-            sharedSecret: test.sharedSecret.map { hex($0) } ?? KeySchedule.zeros(witness)
+            hash,
+            previousDerived: try KeySchedule.derivedSecret(hash, secret: early),
+            sharedSecret: test.sharedSecret.map { hex($0) } ?? KeySchedule.zeros(hash)
         )
         let clientHandshakeTraffic = try KeySchedule.clientHandshakeTrafficSecret(
-            witness,
+            hash,
             handshakeSecret: handshake,
             transcriptHash: helloHash
         )
         #expect(clientHandshakeTraffic == hex(test.clientHandshakeTraffic))
         let serverHandshakeTraffic = try KeySchedule.serverHandshakeTrafficSecret(
-            witness,
+            hash,
             handshakeSecret: handshake,
             transcriptHash: helloHash
         )
         #expect(serverHandshakeTraffic == hex(test.serverHandshakeTraffic))
 
         let main = KeySchedule.mainSecret(
-            witness,
-            previousDerived: try KeySchedule.derivedSecret(witness, secret: handshake)
+            hash,
+            previousDerived: try KeySchedule.derivedSecret(hash, secret: handshake)
         )
         let clientApplicationTraffic = try KeySchedule.clientApplicationTrafficSecret0(
-            witness,
+            hash,
             mainSecret: main,
             transcriptHash: finishedHash
         )
         #expect(clientApplicationTraffic == hex(test.clientApplicationTraffic))
         let serverApplicationTraffic = try KeySchedule.serverApplicationTrafficSecret0(
-            witness,
+            hash,
             mainSecret: main,
             transcriptHash: finishedHash
         )
         #expect(serverApplicationTraffic == hex(test.serverApplicationTraffic))
         let exporter = try KeySchedule.exporterSecret(
-            witness,
+            hash,
             mainSecret: main,
             transcriptHash: finishedHash
         )
         #expect(exporter == hex(test.exporter))
         let resumption = try KeySchedule.resumptionSecret(
-            witness,
+            hash,
             mainSecret: main,
             transcriptHash: resumptionHash
         )

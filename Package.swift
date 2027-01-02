@@ -43,6 +43,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5869", branch: "main"),
         .package(url: "https://github.com/rule-codes/formatter", branch: "main", traits: ["Radix"]),
     ],
     targets: [
@@ -50,6 +51,8 @@ let package = Package(
             name: "IETF RFC 9846",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
+                .product(name: "IETF RFC 5869", package: "ietf-rfc-5869"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "CPU", package: "cpu"),
@@ -69,6 +72,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 9846"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
+                .product(name: "IETF RFC 5869", package: "ietf-rfc-5869"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Cardinal", package: "cardinal"),
             ],

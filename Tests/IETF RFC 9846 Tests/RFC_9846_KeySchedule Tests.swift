@@ -89,45 +89,43 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
 
     @Suite struct Derivation {
 
-        var witness: IETF.RFC.`9846`.KeySchedule.Witness { IETF.RFC.`9846`.KeySchedule.Witness.sha256 }
-
         @Test
         func `transcript hash of ClientHello and ServerHello`() {
             var transcript = IETF.RFC.`9846`.KeySchedule.Transcript()
             transcript.append(RFC8448.clientHello)
             transcript.append(RFC8448.serverHello)
-            #expect(transcript.hash(using: witness) == RFC8448.handshakeTranscriptHash)
+            #expect(transcript.hash(using: .sha256) == RFC8448.handshakeTranscriptHash)
         }
 
         @Test
 
         func `early, handshake and mainSecret stages`() throws {
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256)
             #expect(early == RFC8448.earlySecret)
 
-            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: early)
+            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: early)
             #expect(derived1 == RFC8448.derivedForHandshake)
 
             let handshake = IETF.RFC.`9846`.KeySchedule.handshakeSecret(
-                witness,
+                .sha256,
                 previousDerived: derived1,
                 sharedSecret: RFC8448.ecdheSharedSecret
             )
             #expect(handshake == RFC8448.handshakeSecret)
 
-            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: handshake)
+            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: handshake)
             #expect(derived2 == RFC8448.derivedForMainSecret)
 
-            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(witness, previousDerived: derived2)
+            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(.sha256, previousDerived: derived2)
             #expect(mainSecret == RFC8448.mainSecret)
         }
 
         @Test
         func `handshake traffic secrets and write keys`() throws {
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness)
-            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: early)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256)
+            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: early)
             let handshake = IETF.RFC.`9846`.KeySchedule.handshakeSecret(
-                witness,
+                .sha256,
                 previousDerived: derived1,
                 sharedSecret: RFC8448.ecdheSharedSecret
             )
@@ -135,38 +133,38 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             var transcript = IETF.RFC.`9846`.KeySchedule.Transcript()
             transcript.append(RFC8448.clientHello)
             transcript.append(RFC8448.serverHello)
-            let hash = transcript.hash(using: witness)
+            let hash = transcript.hash(using: .sha256)
 
             let clientHS = try IETF.RFC.`9846`.KeySchedule.clientHandshakeTrafficSecret(
-                witness,
+                .sha256,
                 handshakeSecret: handshake,
                 transcriptHash: hash
             )
             #expect(clientHS == RFC8448.clientHandshakeTraffic)
 
             let serverHS = try IETF.RFC.`9846`.KeySchedule.serverHandshakeTrafficSecret(
-                witness,
+                .sha256,
                 handshakeSecret: handshake,
                 transcriptHash: hash
             )
             #expect(serverHS == RFC8448.serverHandshakeTraffic)
 
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.writeKey(witness, secret: serverHS, keyLength: 16)
+                try IETF.RFC.`9846`.KeySchedule.writeKey(.sha256, secret: serverHS, keyLength: 16)
                     == RFC8448.serverHandshakeWriteKey
             )
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.writeIV(witness, secret: serverHS, ivLength: 12)
+                try IETF.RFC.`9846`.KeySchedule.writeIV(.sha256, secret: serverHS, ivLength: 12)
                     == RFC8448.serverHandshakeWriteIV
             )
         }
 
         @Test
         func `server Finished key and verify_data`() throws {
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness)
-            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: early)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256)
+            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: early)
             let handshake = IETF.RFC.`9846`.KeySchedule.handshakeSecret(
-                witness,
+                .sha256,
                 previousDerived: derived1,
                 sharedSecret: RFC8448.ecdheSharedSecret
             )
@@ -174,12 +172,12 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             chSH.append(RFC8448.clientHello)
             chSH.append(RFC8448.serverHello)
             let serverHS = try IETF.RFC.`9846`.KeySchedule.serverHandshakeTrafficSecret(
-                witness,
+                .sha256,
                 handshakeSecret: handshake,
-                transcriptHash: chSH.hash(using: witness)
+                transcriptHash: chSH.hash(using: .sha256)
             )
 
-            let finishedKey = try IETF.RFC.`9846`.KeySchedule.finishedKey(witness, baseKey: serverHS)
+            let finishedKey = try IETF.RFC.`9846`.KeySchedule.finishedKey(.sha256, baseKey: serverHS)
             #expect(finishedKey == RFC8448.serverFinishedKey)
 
             var transcript = IETF.RFC.`9846`.KeySchedule.Transcript()
@@ -190,9 +188,9 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             transcript.append(RFC8448.certificateVerify)
 
             let verifyData = IETF.RFC.`9846`.KeySchedule.finishedVerifyData(
-                witness,
+                .sha256,
                 finishedKey: finishedKey,
-                transcriptHash: transcript.hash(using: witness)
+                transcriptHash: transcript.hash(using: .sha256)
             )
             #expect(verifyData == RFC8448.serverFinishedVerifyData)
 
@@ -203,16 +201,16 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
 
         @Test
         func `application traffic secrets and write keys`() throws {
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness)
-            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: early)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256)
+            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: early)
             let handshake = IETF.RFC.`9846`.KeySchedule.handshakeSecret(
-                witness,
+                .sha256,
                 previousDerived: derived1,
                 sharedSecret: RFC8448.ecdheSharedSecret
             )
-            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: handshake)
+            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: handshake)
 
-            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(witness, previousDerived: derived2)
+            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(.sha256, previousDerived: derived2)
 
             var transcript = IETF.RFC.`9846`.KeySchedule.Transcript()
             transcript.append(RFC8448.clientHello)
@@ -221,35 +219,35 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             transcript.append(RFC8448.certificate)
             transcript.append(RFC8448.certificateVerify)
             transcript.append(RFC8448.serverFinished)
-            let hash = transcript.hash(using: witness)
+            let hash = transcript.hash(using: .sha256)
 
             let clientAP = try IETF.RFC.`9846`.KeySchedule.clientApplicationTrafficSecret0(
-                witness,
+                .sha256,
                 mainSecret: mainSecret,
                 transcriptHash: hash
             )
             #expect(clientAP == RFC8448.clientApplicationTraffic)
 
             let serverAP = try IETF.RFC.`9846`.KeySchedule.serverApplicationTrafficSecret0(
-                witness,
+                .sha256,
                 mainSecret: mainSecret,
                 transcriptHash: hash
             )
             #expect(serverAP == RFC8448.serverApplicationTraffic)
 
             let exporter = try IETF.RFC.`9846`.KeySchedule.exporterSecret(
-                witness,
+                .sha256,
                 mainSecret: mainSecret,
                 transcriptHash: hash
             )
             #expect(exporter == RFC8448.exporterSecret)
 
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.writeKey(witness, secret: serverAP, keyLength: 16)
+                try IETF.RFC.`9846`.KeySchedule.writeKey(.sha256, secret: serverAP, keyLength: 16)
                     == RFC8448.serverApplicationWriteKey
             )
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.writeIV(witness, secret: serverAP, ivLength: 12)
+                try IETF.RFC.`9846`.KeySchedule.writeIV(.sha256, secret: serverAP, ivLength: 12)
                     == RFC8448.serverApplicationWriteIV
             )
         }
@@ -257,24 +255,24 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
         @Test
 
         func `client Finished and resumptionSecret`() throws {
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness)
-            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: early)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256)
+            let derived1 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: early)
             let handshake = IETF.RFC.`9846`.KeySchedule.handshakeSecret(
-                witness,
+                .sha256,
                 previousDerived: derived1,
                 sharedSecret: RFC8448.ecdheSharedSecret
             )
-            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(witness, secret: handshake)
+            let derived2 = try IETF.RFC.`9846`.KeySchedule.derivedSecret(.sha256, secret: handshake)
 
-            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(witness, previousDerived: derived2)
+            let mainSecret = IETF.RFC.`9846`.KeySchedule.mainSecret(.sha256, previousDerived: derived2)
 
             var chSH = IETF.RFC.`9846`.KeySchedule.Transcript()
             chSH.append(RFC8448.clientHello)
             chSH.append(RFC8448.serverHello)
             let clientHS = try IETF.RFC.`9846`.KeySchedule.clientHandshakeTrafficSecret(
-                witness,
+                .sha256,
                 handshakeSecret: handshake,
-                transcriptHash: chSH.hash(using: witness)
+                transcriptHash: chSH.hash(using: .sha256)
             )
 
             var throughServerFinished = IETF.RFC.`9846`.KeySchedule.Transcript()
@@ -284,13 +282,13 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             throughServerFinished.append(RFC8448.certificate)
             throughServerFinished.append(RFC8448.certificateVerify)
             throughServerFinished.append(RFC8448.serverFinished)
-            let hashThroughServerFinished = throughServerFinished.hash(using: witness)
+            let hashThroughServerFinished = throughServerFinished.hash(using: .sha256)
 
-            let clientFinishedKey = try IETF.RFC.`9846`.KeySchedule.finishedKey(witness, baseKey: clientHS)
+            let clientFinishedKey = try IETF.RFC.`9846`.KeySchedule.finishedKey(.sha256, baseKey: clientHS)
             #expect(clientFinishedKey == RFC8448.clientFinishedKey)
 
             let clientVerify = IETF.RFC.`9846`.KeySchedule.finishedVerifyData(
-                witness,
+                .sha256,
                 finishedKey: clientFinishedKey,
                 transcriptHash: hashThroughServerFinished
             )
@@ -299,9 +297,9 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             var throughClientFinished = throughServerFinished
             throughClientFinished.append(RFC8448.clientFinished)
             let resumption = try IETF.RFC.`9846`.KeySchedule.resumptionSecret(
-                witness,
+                .sha256,
                 mainSecret: mainSecret,
-                transcriptHash: throughClientFinished.hash(using: witness)
+                transcriptHash: throughClientFinished.hash(using: .sha256)
             )
             #expect(resumption == RFC8448.resumptionSecret)
         }
@@ -309,21 +307,21 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
         @Test
         func `resumption PSK, its early secret and its binder key`() throws {
             let psk = try IETF.RFC.`9846`.KeySchedule.resumptionPSK(
-                witness,
+                .sha256,
                 resumptionSecret: RFC8448.resumptionSecret,
                 ticketNonce: [Byte(0), Byte(0)]
             )
             #expect(psk == RFC8448.resumptionPSK)
 
-            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(witness, psk: psk)
+            let early = IETF.RFC.`9846`.KeySchedule.earlySecret(.sha256, psk: psk)
             #expect(early == RFC8448.resumedEarlySecret)
 
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.binderKey(witness, earlySecret: early, binder: .resumption)
+                try IETF.RFC.`9846`.KeySchedule.binderKey(.sha256, earlySecret: early, binder: .resumption)
                     == RFC8448.resumptionBinderKey
             )
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.binderKey(witness, earlySecret: early, binder: .external)
+                try IETF.RFC.`9846`.KeySchedule.binderKey(.sha256, earlySecret: early, binder: .external)
                     == hex("ce30064fe130ccc35799d808397cadddc95f09730c23b65ff659bb16202f51aa")
             )
         }
@@ -333,14 +331,14 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
             let clientHello = [Byte(1), Byte(2), Byte(3)]
             #expect(
                 try IETF.RFC.`9846`.KeySchedule.clientEarlyTrafficSecret(
-                    witness,
+                    .sha256,
                     earlySecret: RFC8448.resumedEarlySecret,
                     clientHello: clientHello
                 ) == hex("8339b1415890a7d3cc91aca99e72c483d883c448d7ca0faa9b8bd6c583287ad8")
             )
             #expect(
                 try IETF.RFC.`9846`.KeySchedule.earlyExporterSecret(
-                    witness,
+                    .sha256,
                     earlySecret: RFC8448.resumedEarlySecret,
                     clientHello: clientHello
                 ) == hex("6912785507fed66485de0e7e7b865d834398e3461afa4361781bc68faff9eb7e")
@@ -350,7 +348,7 @@ extension `IETF.RFC.9846.KeySchedule Tests` {
         @Test
         func `a key update derives the next application traffic secret`() throws {
             #expect(
-                try IETF.RFC.`9846`.KeySchedule.nextApplicationTrafficSecret(witness, secret: RFC8448.clientApplicationTraffic)
+                try IETF.RFC.`9846`.KeySchedule.nextApplicationTrafficSecret(.sha256, secret: RFC8448.clientApplicationTraffic)
                     == hex("fcdfcc72725aaee48bf64e4fd8b749cdbdbab39d90da0b26e2245ca6ea167207")
             )
         }

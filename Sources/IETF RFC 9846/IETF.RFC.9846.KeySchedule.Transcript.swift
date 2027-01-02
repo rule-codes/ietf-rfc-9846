@@ -1,4 +1,5 @@
 public import Binary
+public import IETF_RFC_2104
 
 extension IETF.RFC.`9846`.KeySchedule {
 
@@ -25,7 +26,7 @@ extension IETF.RFC.`9846`.KeySchedule.Transcript {
         IETF.RFC.`9846`.Handshake.Message.serialize(message, into: &messages)
     }
 
-    public func hash(using witness: IETF.RFC.`9846`.KeySchedule.Witness) -> [Byte] {
-        witness.hash(messages)
+    public func hash(using hash: IETF.RFC.`2104`.Hash) -> [Byte] {
+        IETF.RFC.`9846`.KeySchedule.digest(hash, of: messages)
     }
 }

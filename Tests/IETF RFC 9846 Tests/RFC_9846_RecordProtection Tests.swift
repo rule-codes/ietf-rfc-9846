@@ -95,7 +95,7 @@ extension `IETF.RFC.9846.Record.Protection Tests` {
             let record = try IETF.RFC.`9846`.Record(encryptedRecord: sealed)
             #expect(record.contentType == .applicationData)
             #expect(record.legacyVersion == .tls1_2)
-            let aad = try IETF.RFC.`9846`.Record.Protection.additionalData(length: Cardinal(UInt(sealed.count)))
+            let aad = try IETF.RFC.`9846`.Record.Protection.additionalData(length: Cardinal(counting: sealed))
             #expect(Array(record.bytes.prefix(5)) == aad)
             #expect(try IETF.RFC.`9846`.Record(binary: record.bytes) == record)
         }
@@ -178,14 +178,13 @@ extension `IETF.RFC.9846.Handshake.CertificateVerify.Context Tests` {
 
         @Test
         func `server content over the RFC 8448 transcript`() throws {
-            let witness = IETF.RFC.`9846`.KeySchedule.Witness.sha256
             let transcript =
                 RFC8448.clientHello + RFC8448.serverHello + RFC8448.encryptedExtensions
                 + RFC8448.certificate
-            let hash = witness.hash(transcript)
+            let hash = IETF.RFC.`9846`.KeySchedule.Transcript(messages: transcript).hash(using: .sha256)
             let content = IETF.RFC.`9846`.Handshake.CertificateVerify.content(.server, transcriptHash: hash)
 
-            let context = Array("TLS 1.3, server CertificateVerify".utf8).map { Byte($0) }
+            let context = [Byte](utf8: "TLS 1.3, server CertificateVerify")
             #expect(content.count == 64 + 33 + 1 + 32)
             #expect(Array(content.prefix(64)) == [Byte](repeating: Byte(0x20), count: 64))
             #expect(Array(content[64..<97]) == context)
@@ -196,7 +195,7 @@ extension `IETF.RFC.9846.Handshake.CertificateVerify.Context Tests` {
         @Test
         func `client context string`() {
             let content = IETF.RFC.`9846`.Handshake.CertificateVerify.content(.client, transcriptHash: [])
-            let context = Array("TLS 1.3, client CertificateVerify".utf8).map { Byte($0) }
+            let context = [Byte](utf8: "TLS 1.3, client CertificateVerify")
             #expect(content == [Byte](repeating: Byte(0x20), count: 64) + context + [Byte(0)])
         }
     }

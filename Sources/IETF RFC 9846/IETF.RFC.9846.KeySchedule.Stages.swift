@@ -1,32 +1,33 @@
 public import Binary
+public import IETF_RFC_2104
 
 extension IETF.RFC.`9846`.KeySchedule {
 
-    public static func earlySecret(_ witness: Witness, psk: [Byte]? = nil) -> [Byte] {
-        let zeros = zeros(witness)
-        return extract(witness, salt: zeros, ikm: psk ?? zeros)
+    public static func earlySecret(_ hash: IETF.RFC.`2104`.Hash, psk: [Byte]? = nil) -> [Byte] {
+        let zeros = zeros(hash)
+        return extract(hash, salt: zeros, ikm: psk ?? zeros)
     }
 
     public static func binderKey(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         earlySecret: [Byte],
         binder: Binder
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: earlySecret,
             label: binder.label,
-            transcriptHash: witness.hash([])
+            transcriptHash: digest(hash, of: [])
         )
     }
 
     public static func clientEarlyTrafficSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         earlySecret: [Byte],
         clientHello: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: earlySecret,
             label: Label.clientEarlyTraffic,
             messages: clientHello
@@ -34,12 +35,12 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func earlyExporterSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         earlySecret: [Byte],
         clientHello: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: earlySecret,
             label: Label.earlyExporterSecret,
             messages: clientHello
@@ -47,32 +48,32 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func derivedSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         secret: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: secret,
             label: Label.derived,
-            transcriptHash: witness.hash([])
+            transcriptHash: digest(hash, of: [])
         )
     }
 
     public static func handshakeSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         previousDerived: [Byte],
         sharedSecret: [Byte]
     ) -> [Byte] {
-        extract(witness, salt: previousDerived, ikm: sharedSecret)
+        extract(hash, salt: previousDerived, ikm: sharedSecret)
     }
 
     public static func clientHandshakeTrafficSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         handshakeSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: handshakeSecret,
             label: Label.clientHandshakeTraffic,
             transcriptHash: transcriptHash
@@ -80,29 +81,29 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func serverHandshakeTrafficSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         handshakeSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: handshakeSecret,
             label: Label.serverHandshakeTraffic,
             transcriptHash: transcriptHash
         )
     }
 
-    public static func mainSecret(_ witness: Witness, previousDerived: [Byte]) -> [Byte] {
-        extract(witness, salt: previousDerived, ikm: zeros(witness))
+    public static func mainSecret(_ hash: IETF.RFC.`2104`.Hash, previousDerived: [Byte]) -> [Byte] {
+        extract(hash, salt: previousDerived, ikm: zeros(hash))
     }
 
     public static func clientApplicationTrafficSecret0(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         mainSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: mainSecret,
             label: Label.clientApplicationTraffic,
             transcriptHash: transcriptHash
@@ -110,12 +111,12 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func serverApplicationTrafficSecret0(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         mainSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: mainSecret,
             label: Label.serverApplicationTraffic,
             transcriptHash: transcriptHash
@@ -123,12 +124,12 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func exporterSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         mainSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: mainSecret,
             label: Label.exporterSecret,
             transcriptHash: transcriptHash
@@ -136,12 +137,12 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func resumptionSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         mainSecret: [Byte],
         transcriptHash: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try deriveSecret(
-            witness,
+            hash,
             secret: mainSecret,
             label: Label.resumptionSecret,
             transcriptHash: transcriptHash
@@ -149,66 +150,66 @@ extension IETF.RFC.`9846`.KeySchedule {
     }
 
     public static func finishedKey(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         baseKey: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try expandLabel(
-            witness,
+            hash,
             secret: baseKey,
             label: Label.finished,
             context: [],
-            length: witness.hashLength
+            length: outputLength(of: hash)
         )
     }
 
     public static func finishedVerifyData(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         finishedKey: [Byte],
         transcriptHash: [Byte]
     ) -> [Byte] {
-        extract(witness, salt: finishedKey, ikm: transcriptHash)
+        extract(hash, salt: finishedKey, ikm: transcriptHash)
     }
 
     public static func writeKey(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         secret: [Byte],
         keyLength: UInt16
     ) throws(HkdfLabel.Error) -> [Byte] {
-        try expandLabel(witness, secret: secret, label: Label.key, context: [], length: keyLength)
+        try expandLabel(hash, secret: secret, label: Label.key, context: [], length: keyLength)
     }
 
     public static func writeIV(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         secret: [Byte],
         ivLength: UInt16
     ) throws(HkdfLabel.Error) -> [Byte] {
-        try expandLabel(witness, secret: secret, label: Label.iv, context: [], length: ivLength)
+        try expandLabel(hash, secret: secret, label: Label.iv, context: [], length: ivLength)
     }
 
     public static func nextApplicationTrafficSecret(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         secret: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try expandLabel(
-            witness,
+            hash,
             secret: secret,
             label: Label.trafficUpdate,
             context: [],
-            length: witness.hashLength
+            length: outputLength(of: hash)
         )
     }
 
     public static func resumptionPSK(
-        _ witness: Witness,
+        _ hash: IETF.RFC.`2104`.Hash,
         resumptionSecret: [Byte],
         ticketNonce: [Byte]
     ) throws(HkdfLabel.Error) -> [Byte] {
         try expandLabel(
-            witness,
+            hash,
             secret: resumptionSecret,
             label: Label.resumption,
             context: ticketNonce,
-            length: witness.hashLength
+            length: outputLength(of: hash)
         )
     }
 }
